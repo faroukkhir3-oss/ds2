@@ -1,0 +1,90 @@
+### المتغيرات (extension REST Client في VS Code)
+@base = http://localhost:3000
+
+### 1. نعمل compte تقني
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "email": "tech@repair.com", "username": "tech1", "password": "Tech123!" }
+
+### 2. نعمل login كتقني -> نكوبيي الـ token ونحطو في @techToken
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "tech@repair.com", "password": "Tech123!" }
+
+###
+@techToken = COLLER_ICI_LE_TOKEN_TECH
+
+### 3. التقني يحاول يعمل قطعة -> 403 Forbidden
+POST {{base}}/parts
+Authorization: Bearer {{techToken}}
+Content-Type: application/json
+
+{ "name": "Écran OLED", "stock": 10, "price": 120 }
+
+### 4. نعمل login كـ Admin (الحساب seed من الـ .env)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@repair.com", "password": "Admin123!" }
+
+###
+@adminToken = COLLER_ICI_LE_TOKEN_ADMIN
+
+### 5. الـ admin يعمل قطعة "Écran OLED" (stock 10)
+POST {{base}}/parts
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "name": "Écran OLED", "stock": 10, "price": 120 }
+
+### 6. التقني يسجل iPhone مكسور
+POST {{base}}/devices
+Authorization: Bearer {{techToken}}
+Content-Type: application/json
+
+{ "serialNumber": "IP-0001", "brand": "Apple", "model": "iPhone 13", "grade": "NONE" }
+
+### 7. التقني يعمل intervention بـ Écran OLED واحد
+POST {{base}}/interventions
+Authorization: Bearer {{techToken}}
+Content-Type: application/json
+
+{ "deviceId": 1, "description": "Remplacement écran", "parts": [{ "partId": 1, "quantity": 1 }] }
+
+### 8. الـ admin يشوف الستوك -> يبقاو 9 écrans
+GET {{base}}/parts
+Authorization: Bearer {{adminToken}}
+
+### Tests supplémentaires
+### Admin ne peut pas créer d'intervention -> 403
+POST {{base}}/interventions
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "deviceId": 1, "description": "test" }
+
+### Stock insuffisant -> 400
+POST {{base}}/interventions
+Authorization: Bearer {{techToken}}
+Content-Type: application/json
+
+{ "deviceId": 1, "description": "trop de pièces", "parts": [{ "partId": 1, "quantity": 999 }] }
+
+### Un admin crée un autre admin
+POST {{base}}/auth/register
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "email": "admin2@repair.com", "username": "admin2", "password": "Admin123!", "role": "ADMIN" }
+
+### Un inscrit anonyme qui demande ADMIN -> 403
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "email": "x@repair.com", "username": "x", "password": "123456", "role": "ADMIN" }
+
+### Profil (admin uniquement)
+GET {{base}}/users/profile
+Authorization: Bearer {{adminToken}}
