@@ -1,5 +1,5 @@
 # DS2 – API REST de réparation d'appareils (NestJS + MySQL)
-
+omar farouk khemir
 ## Lancement
 ```bash
 cp .env.example .env      # adapter les identifiants MySQL
